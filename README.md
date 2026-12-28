@@ -4,11 +4,17 @@ Bộ gõ tiếng Việt trên thanh menu macOS, hỗ trợ Telex, Telex gọn, V
 
 ## Tải và cài đặt
 
-**[Tải Gõ Việt 1.0.0 cho macOS (ZIP, 1,49 MB)](https://github.com/chiennc-dev/goviet/releases/download/v1.0.0/GoViet-1.0.0-macOS-universal.zip)** · [Xem các bản phát hành](https://github.com/chiennc-dev/goviet/releases)
+**[Tải Gõ Việt 1.0.1 cho macOS (ZIP, 1,57 MB)](https://github.com/chiennc-dev/goviet/releases/download/v1.0.1/GoViet-1.0.1-macOS-universal.zip)** · [Xem các bản phát hành](https://github.com/chiennc-dev/goviet/releases)
 
 Gói Universal dành cho macOS 13 trở lên, gồm cả Apple Silicon và Intel. Giải nén tệp ZIP, kéo **Gõ Việt.app** vào **Applications** rồi mở ứng dụng. Bạn không cần cài Xcode.
 
 Bản phát hành được ký cục bộ (ad hoc), chưa có chữ ký Developer ID hoặc chứng nhận notarization của Apple. Nếu macOS hiển thị cảnh báo, hãy đọc [hướng dẫn của Apple](https://support.apple.com/vi-vn/guide/mac-help/mh40616/mac). Chỉ mở và cấp quyền khi bạn tin cậy nguồn tải.
+
+### Nâng cấp từ 1.0.0
+
+Bản 1.0.1 sửa lỗi mất chữ khi gõ `as` → **á** và `chuaw` → **chưa** bằng Telex. Thoát Gõ Việt từ menu trước khi thay ứng dụng cũ trong **Applications** rồi mở bản mới.
+
+Nếu ứng dụng báo **Chưa có quyền** dù công tắc Trợ năng đang bật, bấm **Mở Trợ năng**. Chọn riêng dòng **Gõ Việt**, bấm **−** để gỡ mục cũ, rồi bấm **+** và chọn lại **Gõ Việt.app** trong **Applications**. Bật công tắc và chờ vài giây. Khi biểu tượng **V** xuất hiện, hãy thử gõ trong TextEdit.
 
 ## Gõ lần đầu
 
@@ -47,7 +53,9 @@ Trong **Chuyển mã**, chọn bảng mã nguồn và đích, dán văn bản r�
 
 ## Gạch chân và tương thích
 
-Gõ Việt sửa phần thay đổi ở cuối từ bằng phím xóa và ký tự Unicode. Ứng dụng không tạo vùng văn bản đang ghép dấu (marked text). Nếu thấy gạch chân liền, kiểm tra nguồn nhập có đang là Telex của macOS hay không. Gạch đỏ do kiểm tra chính tả của ứng dụng đích có thể vẫn xuất hiện. Có thể tắt tính năng đó trong trình soạn thảo nếu muốn.
+Trong các trình soạn thảo như TextEdit và Ghi chú, Gõ Việt chọn phần cuối từ cần sửa rồi thay bằng chữ có dấu. Chẳng hạn, khi bạn gõ `w` sau `chua`, ứng dụng thay **ua** bằng **ưa**. Trong Terminal và một số ứng dụng dòng lệnh khác, Gõ Việt dùng phím xóa rồi chèn ký tự Unicode.
+
+Ứng dụng không tạo vùng văn bản đang ghép dấu (marked text). Nếu thấy gạch chân liền, kiểm tra nguồn nhập có đang là Telex của macOS hay không. Gạch đỏ do kiểm tra chính tả của ứng dụng đích có thể vẫn xuất hiện. Có thể tắt tính năng đó trong trình soạn thảo nếu muốn.
 
 Nếu trường nhập có tính năng tự điền, thay đổi con trỏ bất ngờ hoặc không nhận sự kiện Unicode, việc xóa và chèn lại có thể không khớp. Thử **Unicode dựng sẵn** và kiểm tra trong TextEdit trước. Nếu lỗi chỉ xảy ra trong một ứng dụng cụ thể, có thể tạm bỏ qua ứng dụng đó. Tránh bật hai bộ gõ cùng lúc.
 

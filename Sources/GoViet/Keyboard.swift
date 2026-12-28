@@ -11,6 +11,11 @@ enum KeyMap {
         case kVK_Return, kVK_ANSI_KeypadEnter: return shifted ? nil : .character("\n")
         case kVK_Tab: return nil
         default:
+            // Some layouts report the already shaped letter for a physical W.
+            // A literal ư supplied by any other key remains untouched.
+            if code == kVK_ANSI_W, text == "ư" || text == "Ư" {
+                return .character(text == "Ư" ? "W" : "w")
+            }
             guard text.count == 1, let ch = text.first, ch.isASCII,
                   let byte = ch.asciiValue, (32...126).contains(byte) else { return nil }
             return .character(ch)
@@ -192,38 +197,74 @@ final class Keyboard {
         return edit.forward
     }
 
-    // Direct Unicode key events only. No marked text, clipboard, or AX text reads.
-    // Post at the current tap so all edits precede the original separator key.
+    // Terminals can interpret Shift-Left as a shell escape sequence.
+    enum ReplacementMode: CaseIterable {
+        case select, backspace
+
+        static func mode(for bundle: String?) -> Self {
+            switch bundle {
+            case "com.apple.Terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty",
+                 "dev.warp.Warp-Stable", "net.kovidgoyal.kitty", "org.alacritty",
+                 "com.github.wez.wezterm":
+                return .backspace
+            default: return .select
+            }
+        }
+    }
+
+    // Prepare the complete edit before posting anything. Post at the current
+    // tap so the edit precedes the original separator key.
     private func emit(_ edit: TextEdit, proxy: CGEventTapProxy) -> Bool {
         if edit.delete == 0 && edit.insert.isEmpty { return true }
-        guard let events = Self.events(for: edit, source: eventSource) else { return false }
+        let mode = ReplacementMode.mode(for: model.active?.id)
+        guard let events = Self.events(for: edit, source: eventSource, mode: mode) else { return false }
         for event in events { event.tapPostEvent(proxy) }
         return true
     }
 
-    static func events(for edit: TextEdit, source: CGEventSource?) -> [CGEvent]? {
+    static func events(for edit: TextEdit, source: CGEventSource?,
+                       mode: ReplacementMode = .select) -> [CGEvent]? {
         var events = [CGEvent]()
-        func pair(_ code: CGKeyCode, text: String? = nil) -> Bool {
+        func pair(_ code: Int, _ text: String, flags: CGEventFlags = []) -> Bool {
+            let units = Array(text.utf16)
             for down in [true, false] {
-                guard let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else {
+                guard let e = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: down) else {
                     return false
                 }
-                e.flags = []
+                e.flags = flags
                 e.setIntegerValueField(.eventSourceUserData, value: marker)
-                if let text {
-                    let units = Array(text.utf16)
-                    e.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
-                }
+                // AppKit can process keycode-only editing keys differently
+                // from Unicode text. Give both halves of every key its payload.
+                e.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
                 events.append(e)
             }
             return true
         }
+
+        // Keep the original text until the replacement arrives. For chuaw
+        // this selects "ua" and commits "ưa" in a single text event.
+        let select = mode == .select && !edit.insert.isEmpty
         for _ in 0..<edit.delete {
-            if !pair(CGKeyCode(kVK_Delete)) { return nil }
+            if select {
+                guard pair(kVK_LeftArrow, "\u{F702}", flags: [.maskShift, .maskSecondaryFn, .maskNumericPad])
+                else { return nil }
+            } else if !pair(kVK_Delete, "\u{7F}") { return nil }
         }
+
+        // Keep each grapheme intact, including NFD and emoji in macros.
+        // Use a non-letter carrier so a held physical A does not collide
+        // with the replacement event for 'as' or 'chuaw'.
+        var chunk = ""
         for ch in edit.insert {
-            if !pair(0, text: String(ch)) { return nil }
+            let size = String(ch).utf16.count
+            guard size <= 20 else { return nil }
+            if !chunk.isEmpty && (mode == .backspace || chunk.utf16.count + size > 20) {
+                guard pair(kVK_Space, chunk) else { return nil }
+                chunk = ""
+            }
+            chunk.append(ch)
         }
+        if !chunk.isEmpty && !pair(kVK_Space, chunk) { return nil }
         return events
     }
 }

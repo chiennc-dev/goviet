@@ -5,7 +5,7 @@ public enum VietnameseConverter {
         var word = Word(options: options)
         word.letters.reserveCapacity(raw.utf8.count)
         for key in raw { word.type(key) }
-        return word.output()
+        return word.finish()
     }
 }
 
@@ -281,7 +281,7 @@ private struct Word {
 
     /// Resolve the tone after all shape changes, so typing the tone early
     /// and typing it at the end give the same result, even for gi- and qu-.
-    func output() -> String {
+    mutating func finish() -> String {
         var result = ""
         var i = 0
         while i < letters.count {
@@ -296,7 +296,17 @@ private struct Word {
                 if letters[i].tone != 0 { tone = letters[i].tone }
                 i += 1
             }
-            let target = tonePosition(in: soundVowels(first..<i))
+            let nucleus = soundVowels(first..<i)
+            // In "uwos" and "u7o1" the horn on ư also shapes o before a
+            // coda arrives. Resolve this only after replay so an explicit
+            // second mark in "uwows" still adds a horn instead of undoing it.
+            // Open uơ (thuở, huơ), qu- and explicit VIQR are left alone.
+            if options.method != .viqr, nucleus.count == 2,
+               letters[i - 2].base == "ư", letters[i - 1].base == "o",
+               !(i == 3 && letters[0].base == "q") {
+                letters[i - 1].base = "ơ"
+            }
+            let target = tonePosition(in: nucleus)
             for index in first..<i {
                 result.append(letters[index].rendered(tone: target == index ? tone : 0))
             }
