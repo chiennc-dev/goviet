@@ -1,0 +1,23 @@
+# SwiftPM and Xcode
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+
+# Local macOS files and release artifacts
+.DS_Store
+dist/
+*.app/
+*.dmg
+*.zip
+*.dSYM/
+*.xcarchive/
+
+# Local configuration and signing files
+.env
+.env.*
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile
