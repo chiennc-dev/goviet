@@ -2,20 +2,13 @@
 
 Bộ gõ tiếng Việt trên thanh menu macOS, hỗ trợ Telex, Telex gọn, VNI và VIQR. Gõ Việt chèn ký tự trực tiếp vào ứng dụng để tránh gạch chân khi ghép dấu. Bạn có thể dùng **Control + Shift** để chuyển Việt / Anh, tạo từ gõ tắt và chọn chế độ riêng cho từng ứng dụng.
 
-## Cài đặt từ GitHub
+## Tải và cài đặt
 
-Máy cần macOS 13 trở lên và Xcode có Swift 5.9 trở lên. Dự án viết bằng Swift, SwiftUI và AppKit, không có thư viện bên ngoài. Bản hiện tại đã được kiểm thử trên Apple Silicon.
+**[Tải Gõ Việt 1.0.0 cho macOS (ZIP, 1,49 MB)](https://github.com/chiennc-dev/goviet/releases/download/v1.0.0/GoViet-1.0.0-macOS-universal.zip)** · [Xem các bản phát hành](https://github.com/chiennc-dev/goviet/releases)
 
-Mở Terminal và chạy
+Gói Universal dành cho macOS 13 trở lên, gồm cả Apple Silicon và Intel. Giải nén tệp ZIP, kéo **Gõ Việt.app** vào **Applications** rồi mở ứng dụng. Bạn không cần cài Xcode.
 
-```sh
-git clone https://github.com/chiennc-dev/goviet.git
-cd goviet
-./Scripts/build.sh
-open dist
-```
-
-Nếu đã [tải mã nguồn dạng ZIP](https://github.com/chiennc-dev/goviet/archive/refs/heads/main.zip), hãy giải nén, mở Terminal trong thư mục chứa `Package.swift` rồi chạy hai lệnh cuối. Khi Finder mở thư mục `dist`, kéo **Gõ Việt.app** vào **Applications**.
+Bản phát hành được ký cục bộ (ad hoc), chưa có chữ ký Developer ID hoặc chứng nhận notarization của Apple. Nếu macOS hiển thị cảnh báo, hãy đọc [hướng dẫn của Apple](https://support.apple.com/vi-vn/guide/mac-help/mh40616/mac). Chỉ mở và cấp quyền khi bạn tin cậy nguồn tải.
 
 ## Gõ lần đầu
 
@@ -64,7 +57,20 @@ Quyền Trợ năng cho phép Gõ Việt nhận và sửa sự kiện bàn phím
 
 Để ngừng sử dụng, tắt **Mở Gõ Việt khi đăng nhập** nếu đã bật, thoát từ menu, tắt quyền Trợ năng và chọn lại nguồn nhập mong muốn.
 
-## Biên dịch và kiểm thử
+## Tự biên dịch từ mã nguồn và kiểm thử (tùy chọn)
+
+Để tự biên dịch, bạn cần macOS 13 trở lên và Xcode có Swift 5.9 trở lên. Dự án viết bằng Swift, SwiftUI và AppKit, không có thư viện bên ngoài. Bản hiện tại đã được kiểm thử trên Apple Silicon.
+
+Mở Terminal và chạy
+
+```sh
+git clone https://github.com/chiennc-dev/goviet.git
+cd goviet
+./Scripts/build.sh
+open dist
+```
+
+Nếu đã [tải mã nguồn dạng ZIP](https://github.com/chiennc-dev/goviet/archive/refs/heads/main.zip), hãy giải nén, mở Terminal trong thư mục chứa `Package.swift` rồi chạy hai lệnh cuối. Khi Finder mở thư mục `dist`, kéo **Gõ Việt.app** vào **Applications**.
 
 Script chạy kiểm thử, biên dịch Release theo kiến trúc máy hiện tại, tạo biểu tượng, đóng gói và ký cục bộ tại `dist/Gõ Việt.app`. Để bảo vệ bản cũ, script chỉ tạo ứng dụng ở đường dẫn chưa có sẵn. Có thể chỉ định một thư mục đích khác bằng đối số đầu tiên. Dùng `swift test` để chỉ chạy kiểm thử. Các kiểm thử sự kiện bàn phím tạo dữ liệu trong bộ nhớ, không gửi phím ra hệ thống.
 
